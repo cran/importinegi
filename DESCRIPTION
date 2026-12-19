@@ -1,20 +1,47 @@
 Package: importinegi
-Title: Download and Manage Open Data from INEGI
-Version: 1.2.1
-Authors@R: person("Cesar", "Renteria", email = "cesar.renteria@cide.edu", role = c("aut", "cre"))
-Author: Cesar Renteria [aut, cre]
-Maintainer: Cesar Renteria <cesar.renteria@cide.edu>
-Description: Download and manage data sets of statistical projects and geographic data created by Instituto Nacional de Estadistica y Geografia (INEGI). See <https://www.inegi.org.mx/>.
-BugReports: https://github.com/crenteriam/importinegi/issues
-Depends: R (>= 3.3.0)
+Title: Descargar datos del INEGI (censos, encuestas y capas
+        geográficas)
+Version: 2.0.0
+Authors@R: 
+    person("Cesar", "Renteria", email = "cesar.renteria@cide.edu",
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0002-6125-5723"))
+Description: Facilita la búsqueda, la descarga y la gestión de los datos
+    abiertos que publica el Instituto Nacional de Estadística y Geografía
+    (INEGI) de México <https://www.inegi.org.mx/>: microdatos y resultados de
+    censos y encuestas, y capas geográficas. Descarga los archivos del INEGI y
+    los lee en R: las tablas, como data.frame, y las capas, como objetos de
+    clase 'sf'. Incluye el Censo de Población y Vivienda, el Conteo de Población
+    y Vivienda, la Encuesta Intercensal, la Encuesta Nacional de Ingresos y
+    Gastos de los Hogares (ENIGH) en sus tres series (tradicional, Nueva
+    construcción y Nueva serie), la Encuesta Nacional de Ocupación y Empleo
+    (ENOE), la Encuesta Telefónica de Ocupación y Empleo (ETOE), el Marco
+    Geoestadístico, la Red Nacional de Caminos, el Censo Nacional de Gobiernos
+    Municipales y Demarcaciones Territoriales de la Ciudad de México (CNGMD) y
+    el Censo Nacional de Derechos Humanos Federal (CNDHF). También muestra los
+    años, las bases de datos y las tablas que se pueden descargar, y consulta el
+    catálogo de proyectos estadísticos del INEGI y la documentación de cada
+    proyecto.
 License: CC0
+URL: https://crenteriam.github.io/importinegi/,
+        https://github.com/crenteriam/importinegi
+BugReports: https://github.com/crenteriam/importinegi/issues
+Depends: R (>= 4.1)
+Imports: foreign, httr2 (>= 1.0.0), jsonlite
+Suggests: knitr, markdown, readxl, rmarkdown, sf, testthat (>= 3.0.0),
+        webfakes, withr
+VignetteBuilder: knitr, rmarkdown
+Config/testthat/edition: 3
 Encoding: UTF-8
-Imports: foreign, dplyr, haven, sf, data.table, rio
-Suggests: knitr, markdown, testthat (>= 2.1.0)
 Language: es
-RoxygenNote: 7.1.0
-VignetteBuilder: knitr
+X-schema.org-keywords: inegi, mexico, censo, encuestas, microdatos,
+        enigh, enoe, marco-geoestadistico, datos-abiertos,
+        estadistica-oficial
+RoxygenNote: 7.3.1
 NeedsCompilation: no
-Packaged: 2023-10-12 19:14:26 UTC; cesar.renteria
+Packaged: 2026-12-19 16:17:42 UTC; root
+Author: Cesar Renteria [aut, cre] (ORCID:
+    <https://orcid.org/0000-0002-6125-5723>)
+Maintainer: Cesar Renteria <cesar.renteria@cide.edu>
 Repository: CRAN
-Date/Publication: 2023-10-12 19:30:02 UTC
+Date/Publication: 2026-12-19 18:30:02 UTC

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Cesar Renteria" />
+
+<meta name="date" content="2026-12-19" />
+
+<title>Censos Nacionales de Gobierno del INEGI en R: CNGMD y CNDHF</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Censos Nacionales de Gobierno del INEGI en
+R: CNGMD y CNDHF</h1>
+<h4 class="author">Cesar Renteria</h4>
+<h4 class="date">2026-12-19</h4>
+
+
+
+<p>Esta viñeta explica, con ejemplos, cómo descargar en R con el paquete
+<code>importinegi</code> las tablas del Censo Nacional de Gobiernos
+Municipales y Demarcaciones Territoriales de la Ciudad de México (CNGMD)
+y del Censo Nacional de Derechos Humanos Federal (CNDHF) del INEGI, con
+las funciones <code>cngmd()</code> y <code>cndhf()</code>. La
+configuración de la sesión y la sintaxis común a todas las funciones se
+explican en la guía general del paquete, <a href="importinegi.html"><code>vignette(&quot;importinegi&quot;)</code></a>.</p>
+<div id="censo-nacional-de-gobiernos-municipales-y-demarcaciones-territoriales-de-la-ciudad-de-méxico" class="section level1">
+<h1>Censo Nacional de Gobiernos Municipales y Demarcaciones
+Territoriales de la Ciudad de México</h1>
+<p>La función <code>cngmd()</code> descarga las tablas del Censo
+Nacional de Gobiernos Municipales y Demarcaciones Territoriales de la
+Ciudad de México (CNGMD), antes llamado Censo Nacional de Gobiernos
+Municipales y Delegacionales, y tiene tres parámetros indispensables.
+Primero, se debe establecer en formato numérico el año del levantamiento
+del CNGMD (<code>year</code>), que puede ser 2011, 2013, 2015, 2017,
+2019, 2021, 2023 o 2025. En el parámetro <code>modulo</code>, se debe
+definir en formato alfanumérico el módulo del censo. Finalmente, en el
+parámetro <code>tema</code>, se debe definir en formato alfanumérico el
+tema del módulo, que es el conjunto de tablas requerido.</p>
+<p>El CNGMD tiene nueve módulos. No todos los módulos están disponibles
+para todos los años de levantamiento, como se muestra en la siguiente
+tabla.</p>
+<table>
+<colgroup>
+<col width="27%" />
+<col width="22%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"><code>modulo</code></th>
+<th align="left">Módulo</th>
+<th align="left">Años disponibles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>ayuntamiento</code></td>
+<td align="left">Ayuntamientos y, desde 2021, alcaldías de la Ciudad de
+México</td>
+<td align="left">2011 a 2025</td>
+</tr>
+<tr class="even">
+<td align="left"><code>administracion</code></td>
+<td align="left">Administración pública municipal</td>
+<td align="left">2011 a 2025</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>catastro</code></td>
+<td align="left">Catastro municipal</td>
+<td align="left">2015 a 2025</td>
+</tr>
+<tr class="even">
+<td align="left"><code>territorio</code></td>
+<td align="left">Planeación y gestión territorial</td>
+<td align="left">2017 a 2025</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>seguridad</code></td>
+<td align="left">Seguridad pública</td>
+<td align="left">2011 a 2025</td>
+</tr>
+<tr class="even">
+<td align="left"><code>proteccion_civil</code></td>
+<td align="left">Protección civil (de 2015 a 2021 es un tema del módulo
+<code>administracion</code>)</td>
+<td align="left">2023 y 2025</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>justicia</code></td>
+<td align="left">Justicia municipal y, desde 2021, justicia cívica</td>
+<td align="left">2011 a 2025</td>
+</tr>
+<tr class="even">
+<td align="left"><code>agua</code></td>
+<td align="left">Agua potable y saneamiento</td>
+<td align="left">2011 a 2025</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>residuos</code></td>
+<td align="left">Residuos sólidos urbanos</td>
+<td align="left">2011 a 2025</td>
+</tr>
+</tbody>
+</table>
+<p>El tema se indica con una parte del título que le da el INEGI o con
+una parte del nombre de su archivo, sin distinguir entre mayúsculas y
+minúsculas ni entre letras con y sin acento. Por ejemplo, el tema
+“Comisiones e iniciativas de los ayuntamientos” de 2011, cuyo archivo se
+llama <code>ayu_comisiones_cngmd2011</code>, se puede pedir con
+<code>tema = &quot;comisiones&quot;</code> o con
+<code>tema = &quot;ayu_comisiones&quot;</code>. Si el texto coincide con varios
+temas del módulo o con ninguno, la función se detiene y muestra los
+temas del módulo.</p>
+<p>La relación entre los módulos, los temas y las tablas puede ser
+complicada, especialmente a partir del CNGMD de 2015: el censo pasó de
+17 temas en 2011 a 130 en 2025, y los nombres de los temas cambian de
+una edición a otra. Se recomienda consultar la disponibilidad de temas
+por cada módulo y año de levantamiento con la función
+<code>bases_importinegi()</code>, como se muestra en el siguiente bloque
+de código. En el resultado, la columna <code>modulo</code> indica el
+módulo; la columna <code>descripcion</code>, el título del tema, y la
+columna <code>base</code>, el nombre de su archivo.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Temas del CNGMD 2025, con su módulo y el tamaño de cada descarga</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>temas<span class="fl">.2025</span> <span class="ot">=</span> <span class="fu">bases_importinegi</span>(<span class="at">proyecto =</span> <span class="st">&quot;cngmd&quot;</span>, <span class="at">year =</span> <span class="dv">2025</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Temas del módulo de seguridad pública en todas las ediciones</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>temas <span class="ot">=</span> <span class="fu">bases_importinegi</span>(<span class="at">proyecto =</span> <span class="st">&quot;cngmd&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>temas.seguridad <span class="ot">=</span> temas[temas<span class="sc">$</span>modulo <span class="sc">==</span> <span class="st">&quot;seguridad&quot;</span>, ]</span></code></pre></div>
+<p>Al elegir un módulo y un tema específicos, la función descarga una
+lista de R con el conjunto de tablas correspondiente. En el siguiente
+bloque de código, se ilustra la descarga del tema <code>comision</code>,
+del módulo <code>ayuntamiento</code>. El resultado de la descarga es una
+lista de R con cinco tablas (act_ayun, com_ayun, com_tasu, in_teasu,
+ini_ayun).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Descargar el tema &quot;comision&quot; del censo 2011</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>datos.comision <span class="ot">=</span> <span class="fu">cngmd</span>(<span class="at">year =</span> <span class="dv">2011</span>, <span class="at">modulo =</span> <span class="st">&quot;ayuntamiento&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;comision&quot;</span>)</span></code></pre></div>
+<p>Esta lista, sin embargo, no es útil para el análisis estadístico;
+cada tabla debe extraerse de la lista y almacenarse en un objeto de R
+distinto. Esto se logra, primero, identificando la posición y el nombre
+de la tabla en la lista con la función <code>summary()</code>.
+Posteriormente, se debe extraer la tabla, utilizando su posición dentro
+de la lista o su nombre, como se ilustra en el siguiente bloque de
+código.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Explorar la posición de cada tabla en la lista</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">summary</span>(datos.comision)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># Extraer la tabla act_ayun, en la posición 1</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>datos.actas <span class="ot">=</span> datos.comision[[<span class="dv">1</span>]]</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># Extraer la misma tabla con su nombre</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>datos.actas <span class="ot">=</span> datos.comision<span class="sc">$</span>act_ayun</span></code></pre></div>
+<p>También se puede descargar una sola tabla con el parámetro
+<code>tabla</code>; en ese caso, la función devuelve la tabla y no una
+lista. Con varias tablas, por ejemplo
+<code>tabla = c(&quot;m1s1p1&quot;, &quot;m1s1p3&quot;)</code>, devuelve una lista con solo
+esas tablas. Desde el CNGMD de 2021, el INEGI publica una tabla por cada
+pregunta del cuestionario, y su nombre indica el módulo, la sección y la
+pregunta: <code>m1s1p3</code> es la pregunta 3 de la sección 1 del
+módulo 1. Desde esa edición, cada tema incluye también un índice que
+describe el contenido de cada tabla, y que se obtiene con
+<code>tabla = &quot;indice&quot;</code>. Por su parte, el parámetro
+<code>estado</code> limita el resultado a una o varias entidades
+federativas; por omisión, la función devuelve los datos de todo el
+país.</p>
+<p>La mayoría de las variables del CNGMD están codificadas. La función
+devuelve los códigos y no los sustituye por su descripción. La
+descripción de cada código está en los catálogos del tema, que se
+obtienen con <code>tabla = &quot;catalogos&quot;</code>; uno de ellos contiene los
+nombres de los municipios. Los nombres de las columnas son los del
+INEGI, en mayúsculas. La clave del municipio también conserva su nombre,
+que cambia con la edición y con la tabla (por ejemplo,
+<code>UBIC_GEO</code> en 2011 y <code>CVEGEO</code> en 2025), y se
+devuelve siempre como texto de cinco dígitos.</p>
+<p>El INEGI escribe siglas en lugar de un dato: <code>NA</code> (no
+aplica), <code>NS</code>, <code>ND</code> (información no disponible) y,
+desde el CNGMD de 2017, <code>NSS</code> (el informante no cuenta con
+elementos para responder). Algunas tablas las escriben con palabras
+(<code>NO APLICA</code>, <code>NO SE SABE</code>). La función convierte
+en el valor perdido de R (<code>NA</code>) las que significan «no
+aplica» (<code>NA</code>, <code>N/A</code> y <code>NO APLICA</code>) y
+conserva las demás como las publica el INEGI. Por lo tanto, las columnas
+de cantidades que contienen <code>NSS</code>, <code>ND</code> o
+<code>NS</code> se devuelven como texto: para hacer cálculos con ellas,
+primero hay que decidir cómo tratar esas siglas y convertir la columna a
+número. El texto <code>NULL</code>, que algunos archivos traen en lugar
+de un dato, también se convierte en <code>NA</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Índice de las tablas del tema &quot;Ayuntamientos&quot; del CNGMD 2025</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>indice <span class="ot">=</span> <span class="fu">cngmd</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;ayuntamiento&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;ayuntamientos&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;indice&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># Personas síndicas de los ayuntamientos de Jalisco en el CNGMD 2025</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>sindicas <span class="ot">=</span> <span class="fu">cngmd</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;ayuntamiento&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;ayuntamientos&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;m1s1p3&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># Dos tablas del tema, en una lista</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>tablas <span class="ot">=</span> <span class="fu">cngmd</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;ayuntamiento&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;ayuntamientos&quot;</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;m1s1p1&quot;</span>, <span class="st">&quot;m1s1p3&quot;</span>))</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co"># Catálogos del tema, para interpretar los códigos</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>catalogos <span class="ot">=</span> <span class="fu">cngmd</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;ayuntamiento&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;ayuntamientos&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;catalogos&quot;</span>)</span></code></pre></div>
+</div>
+<div id="censo-nacional-de-derechos-humanos-federal" class="section level1">
+<h1>Censo Nacional de Derechos Humanos Federal</h1>
+<p>La función <code>cndhf()</code> descarga las tablas del Censo
+Nacional de Derechos Humanos Federal (CNDHF), un proyecto estadístico
+sobre la gestión y el desempeño de la Comisión Nacional de los Derechos
+Humanos (CNDH). El censo se levanta cada año y pregunta por el año
+anterior; por ejemplo, el CNDHF de 2025 informa de 2024. La función se
+utiliza de la misma manera que <code>cngmd()</code> y tiene tres
+parámetros indispensables. Primero, se debe establecer en formato
+numérico el año del levantamiento del CNDHF (<code>year</code>), que
+puede ser cualquiera de 2017 a 2025. En el parámetro
+<code>modulo</code>, se debe definir en formato alfanumérico el módulo
+del censo. Finalmente, en el parámetro <code>tema</code>, se debe
+definir en formato alfanumérico el tema del módulo, que es el conjunto
+de tablas requerido.</p>
+<p>El CNDHF tiene dos módulos, disponibles en todos los años de
+levantamiento, como se muestra en la siguiente tabla.</p>
+<table>
+<colgroup>
+<col width="23%" />
+<col width="18%" />
+<col width="58%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"><code>modulo</code></th>
+<th align="left">Módulo</th>
+<th align="left">Temas del CNDHF de 2025</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>estructura</code></td>
+<td align="left">Estructura organizacional y recursos</td>
+<td align="left">12 temas; entre ellos, Consejo Consultivo, recursos
+humanos, recursos presupuestales, y control interno y
+anticorrupción</td>
+</tr>
+<tr class="even">
+<td align="left"><code>proteccion</code></td>
+<td align="left">Capacitación, difusión, defensa y protección de los
+derechos humanos (hasta 2019, “Ejercicio de la función en materia de
+protección de derechos humanos”; en 2020, “Protección de derechos
+humanos”)</td>
+<td align="left">10 temas; entre ellos, solicitudes de queja,
+expedientes calificados, expedientes concluidos y seguimiento</td>
+</tr>
+</tbody>
+</table>
+<p>El CNDHF tiene entre 17 y 22 temas en cada edición, y sus nombres
+cambian de una edición a otra. Se recomienda consultar los temas de cada
+módulo y año de levantamiento con la función
+<code>bases_importinegi()</code>, como se muestra en el siguiente bloque
+de código. En el resultado, la columna <code>modulo</code> indica el
+módulo; la columna <code>descripcion</code>, el título del tema, y la
+columna <code>base</code>, el nombre de su archivo.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Temas del CNDHF 2025, con su módulo y el tamaño de cada descarga</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>temas<span class="fl">.2025</span> <span class="ot">=</span> <span class="fu">bases_importinegi</span>(<span class="at">proyecto =</span> <span class="st">&quot;cndhf&quot;</span>, <span class="at">year =</span> <span class="dv">2025</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Temas del módulo de protección de derechos humanos en todas las ediciones</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>temas <span class="ot">=</span> <span class="fu">bases_importinegi</span>(<span class="at">proyecto =</span> <span class="st">&quot;cndhf&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>temas.proteccion <span class="ot">=</span> temas[temas<span class="sc">$</span>modulo <span class="sc">==</span> <span class="st">&quot;proteccion&quot;</span>, ]</span></code></pre></div>
+<p>Al igual que en el CNGMD, el tema se indica con una parte del título
+que le da el INEGI o con una parte del nombre de su archivo, sin
+distinguir entre mayúsculas y minúsculas ni entre letras con y sin
+acento. Por ejemplo, el tema “Expedientes calificados” de 2025, cuyo
+archivo aparece en <code>bases_importinegi()</code> como
+<code>exped_calificado</code>, se puede pedir con
+<code>tema = &quot;expedientes calificados&quot;</code> o con
+<code>tema = &quot;exped_calificado&quot;</code>. Si el texto coincide con varios
+temas del módulo o con ninguno, la función se detiene y muestra los
+temas del módulo.</p>
+<p>Al elegir un módulo y un tema específicos, la función descarga una
+lista de R con las tablas del tema. Cada tabla se extrae de la lista con
+su posición o con su nombre, como en el CNGMD. También se puede
+descargar una sola tabla con el parámetro <code>tabla</code>; en ese
+caso, la función devuelve la tabla y no una lista. Con varias tablas,
+por ejemplo <code>tabla = c(&quot;m1s1p2&quot;, &quot;m1s1p3&quot;)</code>, devuelve una
+lista con solo esas tablas. En el siguiente bloque de código, se
+descarga el tema “Consejo Consultivo” del módulo <code>estructura</code>
+y se extrae la tabla de las personas consejeras; después, se descarga
+una sola tabla del tema “Expedientes calificados” del módulo
+<code>proteccion</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Descargar el tema &quot;Consejo Consultivo&quot; del CNDHF 2025</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>datos.consejo <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="at">year =</span> <span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;estructura&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;consejo consultivo&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Explorar la posición de cada tabla en la lista</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="fu">summary</span>(datos.consejo)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># Extraer la tabla de las personas consejeras con su nombre</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>datos.consejeras <span class="ot">=</span> datos.consejo<span class="sc">$</span>m1s1p2</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co"># Descargar dos tablas del tema, en una lista</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>tablas.consejo <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;estructura&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;consejo consultivo&quot;</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;m1s1p2&quot;</span>, <span class="st">&quot;m1s1p3&quot;</span>))</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co"># Descargar una sola tabla: hechos presuntamente violatorios, por tipo de hecho</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>datos.hechos <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;proteccion&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;expedientes calificados&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;m2s5p24&quot;</span>)</span></code></pre></div>
+<p>El nombre de las tablas cambia con la edición. Hasta el CNDHF de
+2019, tienen nombres cortos (por ejemplo, <code>partciud</code>). Desde
+el CNDHF de 2020, el INEGI publica una tabla por cada pregunta del
+cuestionario: en 2020, su nombre indica el módulo y la pregunta
+(<code>m1p2</code>) y, desde 2021, el módulo, la sección y la pregunta
+(<code>m1s1p4</code> es la pregunta 4 de la sección 1 del módulo 1).
+Desde el CNDHF de 2020, cada tema incluye también un índice que describe
+el contenido de cada tabla, y que se obtiene con
+<code>tabla = &quot;indice&quot;</code>.</p>
+<p>El contenido de las tablas sigue las mismas reglas que en el CNGMD.
+Los nombres de las columnas son los del INEGI, en mayúsculas. La mayoría
+de las variables de clasificación están codificadas; la función devuelve
+los códigos, y su descripción está en los catálogos del tema, que se
+obtienen con <code>tabla = &quot;catalogos&quot;</code>. De las siglas que el
+INEGI escribe en lugar de un dato, la función convierte <code>NA</code>
+(no aplica), <code>N/A</code> y <code>NO APLICA</code> en el valor
+perdido de R (<code>NA</code>) y conserva <code>NSS</code> como la
+publica el INEGI. Por lo tanto, las columnas de cantidades que contienen
+<code>NSS</code> se devuelven como texto. El texto <code>NULL</code>,
+que algunos archivos traen en lugar de un dato, también se convierte en
+<code>NA</code>.</p>
+<p>A diferencia del CNGMD, el CNDHF tiene un solo informante, la CNDH;
+por lo tanto, la función <code>cndhf()</code> no tiene el parámetro
+<code>estado</code>. Sin embargo, desde el CNDHF de 2020, algunas tablas
+desglosan la información por entidad federativa o por municipio. De 2020
+a 2022, la clave del municipio viene en una sola columna
+(<code>UBICAGEO_B</code> en 2020, <code>UBICAGEO_C</code> en 2021 y
+<code>UBICAGEO_E</code> en 2022), que se devuelve como texto de cinco
+dígitos, para que se pueda combinar con las tablas de otros proyectos.
+Desde 2022, la clave de la entidad federativa viene en la columna
+<code>ENTICVE1</code>, que se devuelve como texto de dos dígitos, y
+desde 2023, la clave del municipio viene en la columna
+<code>MUNICVE1</code>, que se devuelve como texto de tres dígitos. En
+estas últimas ediciones, la clave de cinco dígitos del municipio se
+obtiene al unir las dos columnas, como se muestra en el siguiente bloque
+de código.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Índice de las tablas del tema &quot;Expedientes calificados&quot; del CNDHF 2025</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>indice <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;proteccion&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;expedientes calificados&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;indice&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co"># Catálogos del tema, para interpretar los códigos</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>catalogos <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;proteccion&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;expedientes calificados&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;catalogos&quot;</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co"># Hechos violatorios seleccionados, por municipio, en el CNDHF 2025</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>datos.municipios <span class="ot">=</span> <span class="fu">cndhf</span>(<span class="dv">2025</span>, <span class="at">modulo =</span> <span class="st">&quot;proteccion&quot;</span>, <span class="at">tema =</span> <span class="st">&quot;hechos violatorios&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;m2s9p2cp4&quot;</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co"># Clave de cinco dígitos del municipio, a partir de las claves de la entidad y del municipio</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a>datos.municipios<span class="sc">$</span>CVEGEO <span class="ot">=</span> <span class="fu">paste0</span>(datos.municipios<span class="sc">$</span>ENTICVE1, datos.municipios<span class="sc">$</span>MUNICVE1)</span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

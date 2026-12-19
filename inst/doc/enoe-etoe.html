@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Cesar Renteria" />
+
+<meta name="date" content="2026-12-19" />
+
+<title>Microdatos de la ENOE y la ETOE en R: Encuesta Nacional de Ocupación y Empleo</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Microdatos de la ENOE y la ETOE en R:
+Encuesta Nacional de Ocupación y Empleo</h1>
+<h4 class="author">Cesar Renteria</h4>
+<h4 class="date">2026-12-19</h4>
+
+
+
+<p>Esta viñeta explica, con ejemplos, cómo descargar en R con el paquete
+<code>importinegi</code> los microdatos de la Encuesta Nacional de
+Ocupación y Empleo (ENOE) y de la Encuesta Telefónica de Ocupación y
+Empleo (ETOE) del INEGI, con las funciones <code>enoe()</code> y
+<code>etoe()</code>. La configuración de la sesión y la sintaxis común a
+todas las funciones se explican en la guía general del paquete, <a href="importinegi.html"><code>vignette(&quot;importinegi&quot;)</code></a>.</p>
+<div id="encuesta-nacional-de-ocupación-y-empleo" class="section level1">
+<h1>Encuesta Nacional de Ocupación y Empleo</h1>
+<p>La función <code>enoe()</code> descarga las tablas trimestrales de la
+Encuesta Nacional de Ocupación y Empleo (ENOE) desde 2005. La sintaxis
+de la función tiene cinco parámetros, de los cuales los dos primeros son
+indispensables. Primero, se debe especificar el año de levantamiento de
+los datos en formato numérico. Posteriormente se debe especificar el
+trimestre del año en formato alfanumérico, los cuales pueden ser
+<code>trim1</code>, <code>trim2</code>, <code>trim3</code>, o
+<code>trim4</code>; también se acepta el número del trimestre, de 1 a 4.
+La función descarga por separado las cinco tablas que componen la ENOE.
+Sin embargo, el tercer parámetro, <code>integrar</code>, que se describe
+más adelante en esta sección, integra las cinco tablas en una sola
+matriz de datos. Los parámetros <code>tabla</code> y
+<code>estado</code>, que se describen al final, devuelven solamente
+algunas de las tablas o los datos de una o varias entidades
+federativas.</p>
+<p>La función descarga los trimestres del primero de 2005 al tercero de
+2026, que se pueden consultar con
+<code>bases_importinegi(&quot;enoe&quot;)</code>. El segundo trimestre de 2020 no
+está disponible, porque en ese trimestre el INEGI no levantó la ENOE. En
+su lugar levantó la Encuesta Telefónica de Ocupación y Empleo (ETOE),
+que se descarga con la función <code>etoe()</code> y se explica en la
+siguiente sección.</p>
+<p>Cuando el parámetro <code>integrar</code> está (por omisión) en
+<code>FALSE</code>, la función descarga una lista de R con cinco tablas
+separadas: las dos partes del cuestionario de ocupación y empleo
+(<code>coe1</code> y <code>coe2</code>), hogares (<code>hog</code>),
+sociodemográfico (<code>sdem</code>) y vivienda (<code>viv</code>). La
+función <code>summary</code> provee un resumen de las cinco tablas
+(nombre, tamaño y tipo de objeto) y permite identificar la posición de
+cada tabla en la lista. En el siguiente bloque de código, se descargan
+las cinco tablas de la ENOE 2005, Trimestre I.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Crear un objeto con las cinco tablas de la ENOE, separadas.</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>lista.enoe05 <span class="ot">=</span> <span class="fu">enoe</span>(<span class="at">year =</span> <span class="dv">2005</span>, <span class="at">trimestre =</span> <span class="st">&quot;trim1&quot;</span>)</span></code></pre></div>
+<p>Esta lista, sin embargo, no es útil para el análisis estadístico;
+cada tabla debe extraerse de la lista y almacenarse en un objeto de R
+distinto. Esto se logra, primero, identificando la posición de la tabla
+en la lista con la función <code>summary()</code>, como se muestra en el
+siguiente bloque de código.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co">#  Resumen de las cinco tablas</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">summary</span>(lista.enoe05)</span></code></pre></div>
+<p>Posteriormente, se debe extraer la tabla, utilizando su posición
+dentro de la lista o su nombre. En el siguiente bloque de código, se
+ilustra la descarga de la tabla hogares, que se encuentra en la tercera
+posición de la lista y se llama <code>hog</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Identificar y extraer tabla del cuestionario hogares</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>dt.hog105 <span class="ot">=</span> lista.enoe05[[<span class="dv">3</span>]]</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># Extraer la misma tabla con su nombre</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>dt.hog105 <span class="ot">=</span> lista.enoe05<span class="sc">$</span>hog</span></code></pre></div>
+<p>Como se explicó, el parámetro por omisión
+<code>integrar = FALSE</code>, descarga las tablas por separado. Sin
+embargo, estas tablas pueden integrarse directamente en una sola matriz
+de datos utilizando la opción <code>integrar = TRUE</code>. Esta opción
+conecta todas las tablas mediante el identificador único que tienen en
+común. El siguiente bloque de código ilustra la descarga e integración
+de las tablas de la ENOE Trimestre I.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Descargar e integrar las tablas de la ENOE 2005, Trimestre I</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>dt.enoe105 <span class="ot">=</span> <span class="fu">enoe</span>(<span class="at">year =</span> <span class="dv">2005</span>, <span class="at">trimestre =</span> <span class="st">&quot;trim1&quot;</span>, <span class="at">integrar =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>La tabla integrada tiene una fila por residente del hogar. Los
+residentes sin cuestionario de ocupación y empleo (principalmente, los
+menores de 12 años) tienen <code>NA</code> en las columnas de ese
+cuestionario. Los hogares sin residentes, que son hogares que no se
+entrevistaron, se conservan al final de la tabla, con <code>NA</code> en
+las columnas de los residentes, y se identifican porque su número de
+renglón (<code>N_REN</code>) es <code>NA</code>. Los hogares con
+entrevista suspendida (<code>R_DEF</code> igual a <code>15</code>) sí
+tienen residentes y aparecen en las filas de sus residentes. Las
+preguntas de vivienda y de hogares llevan el sufijo de su tabla (por
+ejemplo, <code>P1_VIV</code> y <code>P4_1_HOG</code>), porque se llaman
+igual que otras preguntas del cuestionario de ocupación y empleo.</p>
+<p>La tabla integrada mantiene los ponderadores del residente, del hogar
+y de la vivienda, que no siempre coinciden. El ponderador del residente
+conserva su nombre (<code>FAC</code> hasta el primer trimestre de 2020;
+<code>FAC_TRI</code> y <code>FAC_MEN</code> desde el tercer trimestre de
+2020). El ponderador del hogar y el de la vivienda llevan el sufijo de
+su tabla (por ejemplo, <code>FAC_TRI_HOG</code> y
+<code>FAC_TRI_VIV</code>). Las estimaciones sobre personas utilizan el
+ponderador del residente; las estimaciones sobre hogares o viviendas, el
+de su tabla. Como la tabla integrada tiene una fila por residente, para
+estimar hogares o viviendas se debe conservar antes una sola fila por
+hogar o por vivienda, o bien descargar esas tablas con el parámetro
+<code>tabla</code>. Los hogares sin residentes tienen <code>NA</code> en
+el ponderador del residente.</p>
+<p>Las tablas de la ENOE son grandes: ya leídas, las cinco de un
+trimestre ocupan de 0.7 a 1.2 GB de memoria, y la tabla integrada, de
+0.8 a 1.4 GB; al integrarlas, R utiliza cerca de 2.5 GB.</p>
+<p>El parámetro <code>tabla</code> devuelve solamente las tablas que se
+indiquen: <code>viv</code>, <code>hog</code>, <code>sdem</code>,
+<code>coe1</code> o <code>coe2</code>. Cuando se indica una sola, la
+función devuelve directamente la tabla, en lugar de una lista. El
+parámetro <code>estado</code> conserva los datos de una o varias
+entidades federativas, que se pueden escribir con su nombre, su
+abreviatura o su clave del INEGI. El INEGI publica la ENOE en archivos
+nacionales, por lo que la función descarga el archivo completo del
+trimestre aunque se indique una entidad. Ambos parámetros se pueden
+combinar con <code>integrar</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Descargar solamente la tabla sociodemográfica de la ENOE 2024, Trimestre I</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>dt.sdem124 <span class="ot">=</span> <span class="fu">enoe</span>(<span class="at">year =</span> <span class="dv">2024</span>, <span class="at">trimestre =</span> <span class="st">&quot;trim1&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;sdem&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Descargar e integrar las tablas de Jalisco de la ENOE 2024, Trimestre I</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>dt.enoe124.jal <span class="ot">=</span> <span class="fu">enoe</span>(<span class="at">year =</span> <span class="dv">2024</span>, <span class="at">trimestre =</span> <span class="st">&quot;trim1&quot;</span>, <span class="at">integrar =</span> <span class="cn">TRUE</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>)</span></code></pre></div>
+<p>Las cifras que publica el INEGI se reproducen con el ponderador de la
+tabla sociodemográfica y con los residentes que tienen entrevista
+completa (<code>R_DEF</code> igual a <code>00</code>), sin los ausentes
+definitivos (se conservan <code>C_RES</code> igual a <code>1</code> o
+<code>3</code>), de 15 a 98 años de edad (<code>EDA</code>). El
+siguiente bloque de código estima la población económicamente activa
+(<code>CLASE1</code> igual a <code>1</code>) del primer trimestre de
+2024 con la tabla sociodemográfica que se descargó en el bloque
+anterior. El resultado, 60,663,120 personas, es la cifra que publicó el
+INEGI.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Residentes con entrevista completa, sin ausentes definitivos, de 15 a 98 años</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>edad <span class="ot">=</span> <span class="fu">as.numeric</span>(dt.sdem124<span class="sc">$</span>EDA)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>validos <span class="ot">=</span> dt.sdem124<span class="sc">$</span>R_DEF <span class="sc">%in%</span> <span class="st">&quot;00&quot;</span> <span class="sc">&amp;</span> dt.sdem124<span class="sc">$</span>C_RES <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;1&quot;</span>, <span class="st">&quot;3&quot;</span>) <span class="sc">&amp;</span> edad <span class="sc">%in%</span> <span class="dv">15</span><span class="sc">:</span><span class="dv">98</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co"># Estimar la población económicamente activa</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="fu">sum</span>(dt.sdem124<span class="sc">$</span>FAC_TRI[validos <span class="sc">&amp;</span> dt.sdem124<span class="sc">$</span>CLASE1 <span class="sc">%in%</span> <span class="dv">1</span>])</span></code></pre></div>
+</div>
+<div id="encuesta-telefónica-de-ocupación-y-empleo" class="section level1">
+<h1>Encuesta Telefónica de Ocupación y Empleo</h1>
+<p>La función <code>etoe()</code> descarga las tablas mensuales de la
+Encuesta Telefónica de Ocupación y Empleo (ETOE). El INEGI levantó esta
+encuesta en abril, mayo y junio de 2020, cuando suspendió las
+entrevistas en las viviendas de la ENOE por la emergencia sanitaria de
+COVID-19; por esa razón, la ENOE no tiene el segundo trimestre de 2020.
+La ETOE utiliza el mismo diseño conceptual y el mismo cuestionario
+básico de ocupación y empleo que la ENOE, pero el INEGI advierte que sus
+cifras no son estrictamente comparables con las de la ENOE.</p>
+<p>La función se utiliza de la misma manera que <code>enoe()</code>. La
+sintaxis de la función tiene seis parámetros, de los cuales los dos
+primeros son indispensables. Primero, se debe especificar el año de
+levantamiento de los datos en formato numérico; el único año disponible
+es 2020. Posteriormente se debe especificar el mes en formato
+alfanumérico, el cual puede ser <code>abril</code>, <code>mayo</code> o
+<code>junio</code>; también se acepta el número del mes, de 4 a 6. Los
+meses disponibles se pueden consultar con
+<code>bases_importinegi(&quot;etoe&quot;)</code>.</p>
+<p>Los parámetros <code>integrar</code>, <code>tabla</code> y
+<code>estado</code> funcionan como en <code>enoe()</code>. Cuando el
+parámetro <code>integrar</code> está (por omisión) en
+<code>FALSE</code>, la función descarga una lista de R con las cinco
+tablas que componen la encuesta: las dos partes del cuestionario de
+ocupación y empleo (<code>coe1</code> y <code>coe2</code>), hogares
+(<code>hog</code>), sociodemográfico (<code>sdem</code>) y vivienda
+(<code>viv</code>). Con <code>integrar = TRUE</code>, la función integra
+las cinco tablas en una sola, con una fila por residente del hogar, y
+conserva al final los hogares sin residentes, que son hogares que no se
+entrevistaron.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Crear un objeto con las cinco tablas de la ETOE de abril de 2020, separadas.</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>lista.etoe.abril <span class="ot">=</span> <span class="fu">etoe</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">mes =</span> <span class="st">&quot;abril&quot;</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co"># Descargar e integrar las tablas de la ETOE de junio de 2020.</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>dt.etoe.junio <span class="ot">=</span> <span class="fu">etoe</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">mes =</span> <span class="st">&quot;junio&quot;</span>, <span class="at">integrar =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>El sexto parámetro, <code>poblacion</code>, selecciona la versión de
+los ponderadores. El INEGI publica cada mes de la ETOE en dos versiones,
+que tienen las mismas filas y difieren en los ponderadores. La versión
+<code>cpv2020</code>, que es la selección por omisión, contiene los
+ponderadores calculados con la estimación de población del INEGI con
+base en el Censo de Población y Vivienda 2020; es la versión más
+reciente. La versión <code>conapo</code> contiene los ponderadores
+calculados con las proyecciones de población del CONAPO; es la versión
+que el INEGI publicó en 2020, por lo que reproduce las cifras de los
+boletines de ese año.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Descargar la tabla sociodemográfica de mayo de 2020,</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="co"># con los ponderadores de las proyecciones de población del CONAPO</span></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>dt.sdem.mayo <span class="ot">=</span> <span class="fu">etoe</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">mes =</span> <span class="st">&quot;mayo&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;sdem&quot;</span>, <span class="at">poblacion =</span> <span class="st">&quot;conapo&quot;</span>)</span></code></pre></div>
+<p>Cada tabla tiene tres ponderadores. En la versión
+<code>cpv2020</code> se llaman <code>FAC_NP</code>,
+<code>FAC32_NP</code> y <code>FAC39_NP</code>; en la versión
+<code>conapo</code>, <code>FAC</code>, <code>FAC32</code> y
+<code>FAC39</code>. El primero se utiliza en las estimaciones
+nacionales; los otros dos, en las estimaciones del agregado de 32 y de
+39 ciudades. Como en la ENOE, la tabla integrada mantiene los
+ponderadores del residente, del hogar y de la vivienda: los del
+residente conservan su nombre y los del hogar y los de la vivienda
+llevan el sufijo de su tabla (por ejemplo, <code>FAC_NP_HOG</code> y
+<code>FAC_NP_VIV</code>). En la ETOE, los ponderadores de cada residente
+son iguales a los de su hogar.</p>
+<p>Las tablas de la ETOE no tienen una columna que indique el mes: la
+columna <code>PER</code> vale <code>220</code> (segundo trimestre de
+2020) en los tres meses. Por lo tanto, para unir las tablas de varios
+meses se debe agregar antes una columna con el mes, como se muestra en
+el siguiente bloque de código. Además, la muestra de la ETOE es un
+panel: cuatro de cada cinco viviendas están en la muestra de los tres
+meses, por lo que, al unir los meses, las mismas viviendas, hogares y
+residentes aparecen varias veces. Las tablas de junio tienen columnas
+que las de abril y mayo no tienen (<code>NUPM</code> y, en la versión
+<code>cpv2020</code>, <code>TIPO</code>), por lo que para unirlas con
+las de los otros meses se deben igualar antes sus columnas.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Unir la tabla sociodemográfica de abril y mayo de 2020,</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="co"># con una columna que indica el mes</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>dt.sdem.abril <span class="ot">=</span> <span class="fu">etoe</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">mes =</span> <span class="st">&quot;abril&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;sdem&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>dt.sdem.mayo  <span class="ot">=</span> <span class="fu">etoe</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">mes =</span> <span class="st">&quot;mayo&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;sdem&quot;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>dt.sdem.abril<span class="sc">$</span>MES <span class="ot">=</span> <span class="st">&quot;abril&quot;</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>dt.sdem.mayo<span class="sc">$</span>MES  <span class="ot">=</span> <span class="st">&quot;mayo&quot;</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a>dt.sdem <span class="ot">=</span> <span class="fu">rbind</span>(dt.sdem.abril, dt.sdem.mayo)</span></code></pre></div>
+<p>El INEGI presenta la ETOE con alcance nacional. El parámetro
+<code>estado</code> conserva los datos de una o varias entidades
+federativas, como en <code>enoe()</code>, pero la muestra es pequeña
+para hacer estimaciones por entidad (en algunas entidades tiene unas
+decenas de viviendas por mes), por lo que la función lo advierte con un
+mensaje.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

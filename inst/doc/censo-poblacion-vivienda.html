@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Cesar Renteria" />
+
+<meta name="date" content="2026-12-19" />
+
+<title>Censo de Población y Vivienda, Conteo y Encuesta Intercensal del INEGI en R</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Censo de Población y Vivienda, Conteo y
+Encuesta Intercensal del INEGI en R</h1>
+<h4 class="author">Cesar Renteria</h4>
+<h4 class="date">2026-12-19</h4>
+
+
+
+<p>Esta viñeta explica, con ejemplos, cómo descargar en R con el paquete
+<code>importinegi</code> los resultados y los microdatos del Censo de
+Población y Vivienda, del Conteo de Población y Vivienda y de la
+Encuesta Intercensal del INEGI, con las funciones
+<code>cpv_censo()</code>, <code>cpv_conteo()</code> y
+<code>cpv_intercensal()</code>. La configuración de la sesión y la
+sintaxis común a todas las funciones se explican en la guía general del
+paquete, <a href="importinegi.html"><code>vignette(&quot;importinegi&quot;)</code></a>.</p>
+<div id="censo-de-población-y-vivienda" class="section level1">
+<h1>Censo de Población y Vivienda</h1>
+<p>La función <code>cpv_censo()</code> descarga todas las bases de datos
+de los Censos de Población y Vivienda de 1990, 2000, 2010 y 2020. La
+sintaxis de la función tiene cinco parámetros, de los cuales solo el
+primero es indispensable.</p>
+<p>El primer parámetro es el año del censo (<code>year</code>) en
+formato numérico. Los años disponibles son 1990, 2000, 2010 y 2020. Los
+Conteos de Población y Vivienda (1995 y 2005) se descargan con la
+función <code>cpv_conteo()</code> y las Encuestas Intercensales (2015 y
+2025), con la función <code>cpv_intercensal()</code>; ambas se explican
+más adelante.</p>
+<p>El segundo parámetro es la base de datos (<code>base</code>) en
+formato alfanumérico. La selección por omisión es <code>iter</code>. No
+todas las bases de datos están disponibles para todos los años censales,
+como se muestra en la siguiente tabla. Esta información se puede
+consultar también con
+<code>bases_importinegi(proyecto = &quot;cpv_censo&quot;)</code>.</p>
+<table>
+<colgroup>
+<col width="19%" />
+<col width="36%" />
+<col width="43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"><code>base</code></th>
+<th align="left">Base de datos</th>
+<th align="left">Años disponibles</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>iter</code></td>
+<td align="left">Principales resultados por localidad (ITER)</td>
+<td align="left">1990, 2000, 2010 y 2020</td>
+</tr>
+<tr class="even">
+<td align="left"><code>ageb</code></td>
+<td align="left">Principales resultados por AGEB y manzana urbana</td>
+<td align="left">2010 y 2020</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>muestra</code></td>
+<td align="left">Microdatos de la muestra censal (cuestionario ampliado
+desde 2000; en 1990, extracto del 10 % de las viviendas)</td>
+<td align="left">1990, 2000, 2010 y 2020</td>
+</tr>
+<tr class="even">
+<td align="left"><code>localidades</code></td>
+<td align="left">Características de las localidades pequeñas</td>
+<td align="left">2010 y 2020</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>entorno</code></td>
+<td align="left">Características del entorno urbano, por manzana</td>
+<td align="left">2010 y 2020</td>
+</tr>
+</tbody>
+</table>
+<p>El tercer parámetro es la entidad federativa (<code>estado</code>) en
+formato alfanumérico. La selección por omisión es <code>nacional</code>,
+que descarga los datos de todo el país, salvo en la muestra, en el
+entorno urbano y en las bases que se publican solamente por entidad,
+donde es <code>Aguascalientes</code> (ver el siguiente párrafo). Las
+entidades se pueden escribir con su nombre, su abreviatura o su clave
+del INEGI, sin distinguir entre mayúsculas y minúsculas ni entre letras
+con y sin acento (p. ej. <code>San Luis Potosi</code>, <code>slp</code>
+o <code>24</code>). También se pueden indicar varias entidades a la vez,
+que la función combina en una sola base de datos.</p>
+<p>El INEGI no publica un archivo nacional de todas las bases de datos.
+Las bases <code>ageb</code>, <code>muestra</code> (hasta 2010) y
+<code>entorno</code> (2010) se publican solamente por entidad
+federativa. En esos casos, <code>estado = &quot;nacional&quot;</code> descarga los
+archivos de las 32 entidades y los combina. El archivo nacional de la
+muestra de 2020 está comprimido con un método que R no puede abrir, así
+que en ese caso la función también descarga y combina los archivos de
+las 32 entidades. Algunas de estas descargas son grandes (por ejemplo,
+la muestra del Censo 2010 de las 32 entidades pesa cerca de 350 MB), por
+lo que la función indica el tamaño total antes de descargar varios
+archivos. Por la misma razón, en la muestra, en el entorno urbano y en
+las bases que se publican solamente por entidad, la entidad por omisión
+es Aguascalientes, y la función avisa cuánto pesaría la descarga de todo
+el país.</p>
+<p>El quinto parámetro es el nivel de agregación (<code>nivel</code>) y
+se utiliza solamente en las bases <code>iter</code> y <code>ageb</code>.
+Estas bases contienen, además de los datos por localidad o por manzana,
+los resultados agregados (totales) a nivel entidad, municipio, localidad
+y AGEB. Por omisión, la función devuelve solamente los datos del nivel
+de mayor detalle: las localidades en la base <code>iter</code> y las
+manzanas en la base <code>ageb</code>. Los niveles disponibles son
+<code>nacional</code>, <code>entidad</code>, <code>municipio</code> y
+<code>localidad</code> en la base <code>iter</code>, y
+<code>entidad</code>, <code>municipio</code>, <code>localidad</code>,
+<code>ageb</code> y <code>manzana</code> en la base <code>ageb</code>.
+Se puede indicar uno o varios niveles, o bien <code>todos</code>, que
+conserva todos los datos del archivo.</p>
+<p>El objetivo de este parámetro es ofrecer flexibilidad al usuario en
+la descarga de los datos. Al manipular este parámetro, el usuario puede
+limitar la descarga de datos a solo uno de los niveles de gobierno o
+cualquier combinación de múltiples niveles de gobierno. En el siguiente
+bloque de código se presentan cuatro ejemplos de descarga de datos entre
+diversos niveles de gobierno.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Por omisión: a nivel localidad, pero sin datos a nivel estado ni municipio</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>censo.jalisco  <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2010</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Datos a nivel estado, municipio y localidad</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>censo.jalisco  <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2010</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>, <span class="at">nivel =</span> <span class="fu">c</span>(<span class="st">&quot;entidad&quot;</span>, <span class="st">&quot;municipio&quot;</span>, <span class="st">&quot;localidad&quot;</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co"># Datos a nivel estado y municipio, pero sin datos a nivel localidad</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>censo.jalisco  <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2010</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>, <span class="at">nivel =</span> <span class="fu">c</span>(<span class="st">&quot;entidad&quot;</span>, <span class="st">&quot;municipio&quot;</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co"># Datos a nivel nacional</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>censo.nacional <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2010</span>, <span class="at">estado =</span> <span class="st">&quot;nacional&quot;</span>)</span></code></pre></div>
+<p>El siguiente bloque de código presenta ejemplos de descarga de otras
+bases de datos y de varias entidades a la vez.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Resultados por manzana urbana del Censo 2020 en Jalisco</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>manzanas.jalisco <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">base =</span> <span class="st">&quot;ageb&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Características de las localidades del Censo 2020, todo el país</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>localidades <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">base =</span> <span class="st">&quot;localidades&quot;</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># ITER del Censo 2020 de Jalisco y Colima, en una sola base de datos</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>censo.occidente <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">estado =</span> <span class="fu">c</span>(<span class="st">&quot;Jalisco&quot;</span>, <span class="st">&quot;Colima&quot;</span>))</span></code></pre></div>
+<p>Finalmente, en la muestra del Censo la unidad de análisis puede ser
+personas, viviendas o migrantes. El cuarto parámetro,
+<code>tabla</code>, define la unidad de análisis. Las unidades de
+análisis en este parámetro pueden ser <code>personas</code> (por
+omisión), <code>viviendas</code> o <code>migrantes</code>. La muestra
+del Censo de 1990 se publica en una sola tabla y no requiere este
+parámetro. Cuando no se indica la tabla, la función descarga la de
+personas y lo avisa con un mensaje. También se pueden pedir varias
+tablas a la vez; en ese caso, la función devuelve una lista de R con una
+base de datos por tabla, cada una con el nombre de su tabla, y descarga
+una sola vez el archivo de cada entidad. En el siguiente bloque de
+código se ilustra la descarga del cuestionario de personas para el Censo
+2010 en el estado de Jalisco y la descarga de dos tablas del Censo 2020
+en Colima.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Descarga cuestionario de personas</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>muestra.jalisco <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2010</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;personas&quot;</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># Descarga los cuestionarios de personas y de viviendas, en una lista</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>tablas.colima <span class="ot">=</span> <span class="fu">cpv_censo</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Colima&quot;</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;personas&quot;</span>, <span class="st">&quot;viviendas&quot;</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>viviendas.colima <span class="ot">=</span> tablas.colima<span class="sc">$</span>viviendas</span></code></pre></div>
+<p>El parámetro <code>tabla</code> se utiliza de la misma manera en otra
+base de datos del Censo 2020 que se publica en varias tablas. En la base
+<code>entorno</code>, las tablas son <code>manzanas</code> (por omisión)
+y <code>vialidades</code>.</p>
+<p>La función devuelve una base de datos (data.frame), o una lista
+cuando se piden varias tablas, con los nombres de variables que utiliza
+el INEGI, en mayúsculas. Las claves geográficas (entidad, municipio,
+localidad, AGEB y manzana) se almacenan como texto para conservar los
+ceros a la izquierda (p. ej. <code>09</code>) y los indicadores se
+almacenan como números. En las bases <code>iter</code>,
+<code>ageb</code> y <code>localidades</code>, los datos que el INEGI
+reserva por confidencialidad (<code>*</code>) o marca como no
+disponibles (<code>N/D</code>) se codifican como valores perdidos
+(<code>NA</code>). En la base <code>iter</code>, las localidades con
+clave <code>9998</code> y <code>9999</code> son resultados agregados de
+las localidades de una y de dos viviendas, por lo que solamente se
+incluyen con <code>nivel = &quot;todos&quot;</code>. La dirección de los archivos
+descargados queda almacenada en el objeto, como se muestra en el
+siguiente bloque de código.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Consultar la dirección de los archivos descargados</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">attr</span>(censo.jalisco, <span class="st">&quot;fuente&quot;</span>)</span></code></pre></div>
+</div>
+<div id="conteo-de-población-y-vivienda" class="section level1">
+<h1>Conteo de Población y Vivienda</h1>
+<p>Los Conteos de Población y Vivienda se levantaron a la mitad del
+periodo entre dos censos, en 1995 y en 2005. Al igual que un censo,
+enumeraron a toda la población. <code>cpv_conteo()</code> descarga sus
+bases con los mismos parámetros que <code>cpv_censo()</code>:
+<code>year</code> es obligatorio y <code>base</code> elige entre
+<code>&quot;iter&quot;</code> (por omisión), <code>&quot;muestra&quot;</code> y, en 2005,
+<code>&quot;viviendas&quot;</code>.</p>
+<p>Antes de usar las muestras conviene saber que se obtuvieron de forma
+distinta en cada conteo:</p>
+<ul>
+<li><strong>1995.</strong> El Conteo tuvo dos operativos: una
+enumeración de toda la población, con un cuestionario básico, y una
+encuesta por muestreo, con un cuestionario ampliado para obtener
+información más detallada de una muestra de viviendas. Se levantó del 23
+de octubre al 18 de noviembre de 1995. La base <code>&quot;muestra&quot;</code> de
+1995 contiene los microdatos de esa encuesta.</li>
+<li><strong>2005.</strong> El Conteo se levantó del 4 al 29 de octubre
+de 2005, con dos semanas adicionales para recuperar las viviendas
+pendientes. Su muestra no proviene de una encuesta aparte: es un
+extracto del archivo completo del Conteo, del que el INEGI tomó de forma
+sistemática el 10 % de las viviendas particulares de cada entidad, con
+todos sus ocupantes. Por eso tiene las mismas preguntas que el resto del
+Conteo de 2005. Se obtuvo de la misma forma que la muestra del Censo de
+1990, y no como la muestra de 1995 ni las muestras censales de 2000 en
+adelante, que provienen de un cuestionario ampliado.</li>
+</ul>
+<p>El INEGI publica las muestras por entidad. Si no se indica
+<code>estado</code>, <code>cpv_conteo()</code> descarga la muestra de
+Aguascalientes y avisa cuánto pesaría la de todo el país; con
+<code>estado = &quot;nacional&quot;</code> descarga las 32 entidades y las
+combina. La muestra nacional de 2005 pesa unos 120 MB y tiene cerca de
+10 millones de registros de personas, así que conviene pedirla solo
+cuando se necesita todo el país. Como en el Censo, se pueden pedir
+varias tablas a la vez; en ese caso, la función devuelve una lista de R
+con una base de datos por tabla y descarga una sola vez el archivo de
+cada entidad.</p>
+<p>En el ITER de 1995, las localidades de una y de dos viviendas no
+aparecen una por una: solo están sumadas en las filas con clave de
+localidad <code>9998</code> y <code>9999</code> de cada municipio, que
+se repiten en las de la entidad. Por eso, la suma de las localidades de
+1995 es un poco menor que el total de la entidad. Con los agregados de
+los municipios, la suma coincide con el total en 29 entidades; en
+Chihuahua, Oaxaca y Querétaro difiere en menos de 0.3 %. En el ITER de
+2005, como en los censos, esas localidades sí aparecen una por una y las
+filas <code>9998</code> y <code>9999</code> repiten su población. En los
+dos conteos, esas filas solo se incluyen con
+<code>nivel = &quot;todos&quot;</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># ITER del Conteo 2005, todo el país</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>iter05 <span class="ot">=</span> <span class="fu">cpv_conteo</span>(<span class="dv">2005</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Personas de la muestra del Conteo 1995 en Aguascalientes (entidad por omisión)</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>personas95 <span class="ot">=</span> <span class="fu">cpv_conteo</span>(<span class="dv">1995</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># Hogares de la muestra del Conteo 2005 en Yucatán</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>hogares05 <span class="ot">=</span> <span class="fu">cpv_conteo</span>(<span class="dv">2005</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Yucatán&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;hogares&quot;</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Personas y hogares de la muestra del Conteo 2005 en Yucatán, en una lista</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>tablas05 <span class="ot">=</span> <span class="fu">cpv_conteo</span>(<span class="dv">2005</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;Yucatán&quot;</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;personas&quot;</span>, <span class="st">&quot;hogares&quot;</span>))</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co"># Muestra del Conteo 2005 de todo el país: descarga y combina las 32 entidades</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>personas05 <span class="ot">=</span> <span class="fu">cpv_conteo</span>(<span class="dv">2005</span>, <span class="at">base =</span> <span class="st">&quot;muestra&quot;</span>, <span class="at">estado =</span> <span class="st">&quot;nacional&quot;</span>)</span></code></pre></div>
+</div>
+<div id="encuesta-intercensal" class="section level1">
+<h1>Encuesta Intercensal</h1>
+<p>La Encuesta Intercensal se levanta a la mitad del periodo entre dos
+censos, como los Conteos, pero no entrevista a toda la población: el
+INEGI visita una muestra de viviendas particulares habitadas. Por eso,
+sus resultados son estimaciones, y cada registro de la muestra trae un
+factor de expansión (<code>FACTOR</code>), que indica cuántas personas o
+viviendas representa. <code>cpv_intercensal()</code> descarga las
+encuestas de 2015 y 2025 con los mismos parámetros que
+<code>cpv_censo()</code> y <code>cpv_conteo()</code>. El parámetro
+<code>base</code> elige entre <code>&quot;muestra&quot;</code> (por omisión), con
+los microdatos de la encuesta, y <code>&quot;resultados&quot;</code>, con los
+principales resultados por localidad de 50,000 y más habitantes de
+2025.</p>
+<ul>
+<li><strong>2015.</strong> La encuesta se levantó del 2 al 27 de marzo
+de 2015, con cifras referidas al 15 de marzo. Se visitaron 7.9 millones
+de viviendas, de las cuales 5.9 millones estaban habitadas, y en 814 de
+los 2,457 municipios se visitaron todas las viviendas. La muestra tiene
+dos tablas: <code>personas</code> (por omisión) y
+<code>viviendas</code>.</li>
+<li><strong>2025.</strong> La encuesta se levantó del 6 de octubre al 14
+de noviembre de 2025, con cifras referidas al 15 de octubre. La muestra
+efectiva fue de 7.3 millones de viviendas, y se planeó visitar todas las
+viviendas de 753 municipios: los que tenían menos de 1,300 viviendas
+habitadas, los de rezago social muy alto con 10 mil viviendas o menos, y
+aquellos donde al menos 30 % de la población habla una lengua indígena y
+no habla español o se reconoce afrodescendiente. La muestra tiene tres
+tablas: <code>personas</code> (por omisión), <code>viviendas</code> y
+<code>migrantes</code>, con los migrantes internacionales de cada
+vivienda.</li>
+</ul>
+<p>Las dos encuestas producen estimaciones para el país, las entidades,
+los municipios y las localidades de 50,000 y más habitantes. Solo captan
+las viviendas particulares habitadas y a sus residentes: la población en
+viviendas colectivas, la del Servicio Exterior Mexicano y la que no
+tiene vivienda no está en los microdatos.</p>
+<p>El INEGI publica la muestra de 2015 solamente por entidad y la de
+2025 también en un archivo nacional. Si no se indica
+<code>estado</code>, <code>cpv_intercensal()</code> descarga la muestra
+de Aguascalientes y avisa cuánto pesaría la de todo el país. Con
+<code>estado = &quot;nacional&quot;</code>, descarga las 32 entidades de 2015 (814
+MB) y las combina, o el archivo nacional de 2025 (727 MB). Cada muestra
+nacional tiene más de 20 millones de registros de personas, así que
+leerla completa puede requerir más memoria de la que tiene la mayoría de
+las computadoras. Como en el Censo, se pueden pedir varias tablas a la
+vez; en ese caso, la función devuelve una lista de R con una base de
+datos por tabla y descarga una sola vez el archivo de cada entidad. Para
+trabajar con todo el país, conviene descargar y procesar una entidad a
+la vez, como en el último ejemplo del siguiente bloque de código.</p>
+<p>La base <code>resultados</code> contiene las estimaciones de 341
+indicadores para el país, cada entidad, cada municipio y cada localidad
+de 50,000 y más habitantes, con su error estándar, su intervalo de
+confianza al 90 % y su coeficiente de variación. Cada dominio ocupa
+cinco filas, una por tipo de estimación, que se identifica en la columna
+<code>ESTIMADOR</code>. Como en el ITER, el parámetro <code>nivel</code>
+elige las filas: por omisión, las localidades; con
+<code>nivel = &quot;municipio&quot;</code>, los 2,478 municipios. Esta base se
+publica en formato XLSX y requiere el paquete <code>readxl</code>.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Personas de la muestra de 2015 en Aguascalientes (entidad por omisión)</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>personas15 <span class="ot">=</span> <span class="fu">cpv_intercensal</span>(<span class="dv">2015</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Viviendas de la muestra de 2025 en Oaxaca</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>viviendas25 <span class="ot">=</span> <span class="fu">cpv_intercensal</span>(<span class="dv">2025</span>, <span class="at">estado =</span> <span class="st">&quot;Oaxaca&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;viviendas&quot;</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># Migrantes internacionales de la muestra de 2025 en Michoacán</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>migrantes25 <span class="ot">=</span> <span class="fu">cpv_intercensal</span>(<span class="dv">2025</span>, <span class="at">estado =</span> <span class="st">&quot;Michoacán&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;migrantes&quot;</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co"># Personas y viviendas de la muestra de 2025 en Oaxaca, en una lista</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>tablas25 <span class="ot">=</span> <span class="fu">cpv_intercensal</span>(<span class="dv">2025</span>, <span class="at">estado =</span> <span class="st">&quot;Oaxaca&quot;</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;personas&quot;</span>, <span class="st">&quot;viviendas&quot;</span>))</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co"># Resultados de todos los municipios del país en 2025</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>municipios25 <span class="ot">=</span> <span class="fu">cpv_intercensal</span>(<span class="dv">2025</span>, <span class="at">base =</span> <span class="st">&quot;resultados&quot;</span>, <span class="at">nivel =</span> <span class="st">&quot;municipio&quot;</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co"># Población estimada de cada entidad en 2015, descargando una entidad a la vez</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>poblacion15 <span class="ot">=</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">32</span>, <span class="cf">function</span>(entidad) <span class="fu">sum</span>(<span class="fu">cpv_intercensal</span>(<span class="dv">2015</span>, <span class="at">estado =</span> entidad)<span class="sc">$</span>FACTOR))</span></code></pre></div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

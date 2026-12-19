@@ -4,84 +4,51 @@ knitr::opts_chunk$set(
   comment = "#>"
 )
 
-## ---- eval = FALSE------------------------------------------------------------
-#  # Accede a la documentacion del Censo Nacional de Derechos Humanos Estatal 2018
+## ----eval = FALSE-------------------------------------------------------------
+#  # Ampliar a cuatro horas el tiempo máximo de cada descarga
+#  options(importinegi.timeout = 14400)
+#  
+#  # Conservar las descargas entre sesiones, en una carpeta propia
+#  options(importinegi.cache = TRUE, importinegi.cache_dir = "~/datos/inegi")
+
+## ----eval = FALSE-------------------------------------------------------------
+#  # Accede a la documentación del Censo Nacional de Derechos Humanos Estatal 2018
 #  catalogo_inegi(id = 443)
 
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descarga y almacena el catalogo de proyectos estadisticos del INEGI
+## ----eval = FALSE-------------------------------------------------------------
+#  # Descarga y almacena el catálogo de proyectos estadísticos del INEGI
 #  catalogoINEGI = catalogo_inegi()
 
-## ---- eval = FALSE------------------------------------------------------------
-#  # Default: a nivel localidad, pero sin datos a nivel estado ni municipio
-#  censo.jalisco  = censo_poblacion_iter(year = 2010, estado = "Jalisco")
+## ----eval = FALSE-------------------------------------------------------------
+#  # Proyectos de la ENOE, buscados por sus siglas
+#  catalogo.enoe = catalogo_inegi(buscar = "enoe")
 #  
-#  # Datos a nivel estado, municipio y localidad
-#  censo.jalisco  = censo_poblacion_iter(year = 2010, estado = "Jalisco", totalestado = TRUE, totalmunicipio = TRUE)
+#  # Proyectos cuyo nombre contiene las palabras "ocupacion" y "empleo"
+#  catalogo.empleo = catalogo_inegi(buscar = "ocupacion empleo")
 #  
-#  # Datos a nivel estado y municipio, pero sin datos a nivel localidad
-#  censo.jalisco  = censo_poblacion_iter(year = 2010, estado = "Jalisco", totalestado = TRUE, totalmunicipio = TRUE, localidades = FALSE)
+#  # Proyectos con levantamiento de datos en 2020
+#  catalogo.2020 = catalogo_inegi(year = 2020)
 #  
-#  # Datos a nivel nacional
-#  censo.nacional = censo_poblacion_iter(year = 2010, estado = "Nacional")
+#  # Proyectos de ocupación y empleo con levantamiento de datos en 2020
+#  catalogo.empleo2020 = catalogo_inegi(buscar = "ocupacion empleo", year = 2020)
 
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descarga cuestionario de personas
-#  muestra.jalisco = censo_poblacion_muestra(year = 2010, estado = "Jalisco", muestra = "Personas")
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Acceder a la documentacion en linea del CNGDM
-#  censo_municipal()
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descargar conjunto de datos "comision" del censo 2011
-#  datos.comision = censo_municipal(year = 2011, fuente = "ayuntamiento", datos = "comision")
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Explorar la posición de cada base de datos en la lista
-#  summary(datos.comision)
+## ----eval = FALSE-------------------------------------------------------------
+#  # Busca los proyectos del Módulo sobre Ciberacoso
+#  ciberacoso = catalogo_inegi(buscar = "ciberacoso")
 #  
-#  # Extraer la base de datos ACT_AYUN, en la posición 1
-#  datos.actas = datos.comision[[1]]
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Default: descargar datos de viviendas
-#  viviendas14 = enigh_nuevaconstruccion(year = 2014, datos = "viviendas")
+#  # Revisa el número, el nombre y el periodo de los proyectos encontrados
+#  ciberacoso[, c("id", "title", "year_start", "year_end")]
 #  
-#  # Descargar datos de hogares
-#  hogares14 = enigh_nuevaconstruccion(year = 2014,  datos = "hogares")
+#  # Accede a la documentación de uno de los proyectos con su número
+#  catalogo_inegi(id = ciberacoso$id[1])
+
+## ----eval = FALSE-------------------------------------------------------------
+#  # Todas las bases de datos que descarga el paquete
+#  bases = bases_importinegi()
 #  
-#  # Descargar datos de agro
-#  agro14 = enigh_nuevaconstruccion(year = 2014, datos = "agro")
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Crear un objeto con las cinco bases de datos de la ENOE, separadas.
-#  lista.enoe05 = enoe(year = 2005, trimestre = "trim1")
-
-## ---- eval = FALSE------------------------------------------------------------
-#  #  Resumen de las cinco bases de datos
-#  summary(lista.enoe05)
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Identificar y extraer base de datos del cuestionario hogares
-#  dt.hog105 = lista.enoe05[[3]]
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descargar e integrar datos de la ENOE Trimestre I datos de la ENOE, integradas.
-#  lista.enoe = enoe(year = 2005, trimestre = "trim1", integrar = TRUE)
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descargar el MGN de 1995
-#  mapa.estados95 <- sig_marcogeo(year = 1995, mapa = "entidades")
+#  # Bases de datos del Censo de Población y Vivienda
+#  bases.censo = bases_importinegi(proyecto = "cpv_censo")
 #  
-#  # Visualizar mapa basico
-#  plot(mapa.estados95)
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Descargar mapas de la RNC de 2019
-#  mapas.rnc <- sig_caminos_descarga(year = 2019)
-
-## ---- eval = FALSE------------------------------------------------------------
-#  # Obtener un mapa de puentes
-#  mapa.puentes <- sig_caminos_extrae(mapas.rnc, mapa = "puente")
+#  # Bases de datos del Censo de Población y Vivienda 2020
+#  bases.censo2020 = bases_importinegi(proyecto = "cpv_censo", year = 2020)
 

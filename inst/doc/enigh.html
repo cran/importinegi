@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Cesar Renteria" />
+
+<meta name="date" content="2026-12-19" />
+
+<title>Microdatos de la ENIGH en R: Encuesta Nacional de Ingresos y Gastos de los Hogares</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Microdatos de la ENIGH en R: Encuesta
+Nacional de Ingresos y Gastos de los Hogares</h1>
+<h4 class="author">Cesar Renteria</h4>
+<h4 class="date">2026-12-19</h4>
+
+
+
+<p>Esta viñeta explica, con ejemplos, cómo descargar en R con el paquete
+<code>importinegi</code> los microdatos de la Encuesta Nacional de
+Ingresos y Gastos de los Hogares (ENIGH) del INEGI, con las funciones
+<code>enigh_tradicional()</code>, <code>enigh_nc()</code> y
+<code>enigh_ns()</code>. La configuración de la sesión y la sintaxis
+común a todas las funciones se explican en la guía general del paquete,
+<a href="importinegi.html"><code>vignette(&quot;importinegi&quot;)</code></a>.</p>
+<p>El INEGI publica la ENIGH en tres series. La serie tradicional abarca
+los levantamientos de 1984 a 2014 y conserva la construcción original de
+las variables de ingreso y de gasto. La Nueva construcción presenta los
+levantamientos de 2008 a 2014 con otra construcción de esas variables;
+son las mismas entrevistas que las de la serie tradicional de esos años.
+La Nueva serie comienza en 2016, con un diseño distinto, y el INEGI no
+la considera comparable con las ediciones anteriores. En esta versión,
+la serie tradicional se descarga con la función
+<code>enigh_tradicional()</code>; la Nueva construcción, con la función
+<code>enigh_nc()</code>, y la Nueva serie, con la función
+<code>enigh_ns()</code>.</p>
+<div id="serie-tradicional" class="section level1">
+<h1>Serie tradicional</h1>
+<p>La función <code>enigh_tradicional()</code> descarga las bases de
+datos de la serie tradicional de la ENIGH, que tiene 15 ediciones: 1984,
+1989, 1992, 1994, 1996, 1998, 2000, 2002, 2004, 2005, 2006, 2008, 2010,
+2012 y 2014. La sintaxis de la función tiene tres parámetros, de los
+cuales solo el primero es indispensable. El primer parámetro es el año
+del levantamiento (<code>year</code>) en formato numérico. El segundo
+parámetro es la entidad federativa (<code>estado</code>); la selección
+por omisión descarga los datos de todo el país. La muestra de esta serie
+da resultados nacionales, no de cada entidad. El tercer parámetro es la
+tabla (<code>tabla</code>) en formato alfanumérico. La selección por
+omisión es <code>concentrado</code>, que contiene una fila por hogar,
+con su factor de expansión y los principales agregados de ingreso y de
+gasto. Cuando no se indica la tabla, la función avisa con un mensaje que
+descarga el concentrado y enumera las demás tablas de la edición.</p>
+<p>Cada edición se publica en varias tablas, que cambian con el tiempo:
+las ediciones de 1984 a 1992 tienen seis tablas; las de 1994 a 2006,
+siete; la de 2008, trece; la de 2010, quince, y las de 2012 y 2014,
+doce. La siguiente tabla muestra las ediciones en las que existe cada
+una. Esta información se puede consultar también con
+<code>bases_importinegi(proyecto = &quot;enigh_tradicional&quot;)</code>.</p>
+<table>
+<colgroup>
+<col width="29%" />
+<col width="35%" />
+<col width="35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"><code>tabla</code></th>
+<th align="left">Contenido</th>
+<th align="left">Ediciones</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>concentrado</code></td>
+<td align="left">Principales variables por hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>hogares</code></td>
+<td align="left">Características de los hogares y, hasta 2010, de las
+viviendas que habitan</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>viviendas</code></td>
+<td align="left">Características de las viviendas</td>
+<td align="left">2012 y 2014</td>
+</tr>
+<tr class="even">
+<td align="left"><code>poblacion</code></td>
+<td align="left">Características sociodemográficas de los integrantes
+del hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>trabajos</code></td>
+<td align="left">Condición de actividad y trabajos de los integrantes
+del hogar de 12 años o más</td>
+<td align="left">2008 a 2014</td>
+</tr>
+<tr class="even">
+<td align="left"><code>ingresos</code></td>
+<td align="left">Ingresos y percepciones de capital de cada integrante
+del hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>gastos</code></td>
+<td align="left">Gastos realizados por el hogar</td>
+<td align="left">1984 a 2010</td>
+</tr>
+<tr class="even">
+<td align="left"><code>gastohogar</code> y
+<code>gastopersona</code></td>
+<td align="left">Gastos del hogar y gastos de cada uno de sus
+integrantes</td>
+<td align="left">2012 y 2014</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>gastodiario</code> y
+<code>gastoeducacion</code></td>
+<td align="left">Gasto diario en alimentos, bebidas, tabaco y transporte
+público, y gastos en educación</td>
+<td align="left">2008 y 2010</td>
+</tr>
+<tr class="even">
+<td align="left"><code>gastorecibo</code> y <code>gastocosto</code></td>
+<td align="left">Gasto del último recibo de los servicios de la vivienda
+y costo de los artículos comprados en abonos</td>
+<td align="left">2010</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>gastotarjetas</code></td>
+<td align="left">Gastos del hogar cubiertos con tarjeta de crédito</td>
+<td align="left">2008 a 2014</td>
+</tr>
+<tr class="even">
+<td align="left"><code>erogaciones</code></td>
+<td align="left">Erogaciones de capital del hogar</td>
+<td align="left">1994 a 2014</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>nomonetario</code></td>
+<td align="left">Ingresos no monetarios</td>
+<td align="left">1984 a 2010</td>
+</tr>
+<tr class="even">
+<td align="left"><code>agro</code> y <code>noagro</code></td>
+<td align="left">Negocios agropecuarios y no agropecuarios de los
+hogares</td>
+<td align="left">2008 a 2014</td>
+</tr>
+</tbody>
+</table>
+<p>Si se indica una sola tabla, la función devuelve una base de datos
+(data.frame). También se pueden indicar varias tablas a la vez; en ese
+caso, la función devuelve una lista de R con una base de datos por
+tabla, cada una con el nombre de su tabla. En el siguiente bloque de
+código se presentan tres ejemplos de descarga.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Por omisión: concentrado de hogares de la ENIGH 2006</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>concentrado06 <span class="ot">=</span> <span class="fu">enigh_tradicional</span>(<span class="at">year =</span> <span class="dv">2006</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Tabla de ingresos de la ENIGH 1994</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>ingresos94 <span class="ot">=</span> <span class="fu">enigh_tradicional</span>(<span class="at">year =</span> <span class="dv">1994</span>, <span class="at">tabla =</span> <span class="st">&quot;ingresos&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co"># Tablas de hogares y de población de la ENIGH 2006, en una lista</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>tablas06 <span class="ot">=</span> <span class="fu">enigh_tradicional</span>(<span class="at">year =</span> <span class="dv">2006</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;hogares&quot;</span>, <span class="st">&quot;poblacion&quot;</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>poblacion06 <span class="ot">=</span> tablas06<span class="sc">$</span>poblacion</span></code></pre></div>
+<p>El parámetro <code>estado</code> conserva los datos de una o varias
+entidades federativas, que se pueden escribir con su nombre, su
+abreviatura o su clave del INEGI. El INEGI publica cada tabla en un solo
+archivo nacional, por lo que la función descarga el archivo completo
+aunque se indique una entidad, y lo avisa con un mensaje. De 1984 a
+2006, la función toma la entidad de cada hogar de la variable
+<code>UBICA_GEO</code> del concentrado, por lo que descarga también esa
+tabla; desde 2008, la obtiene de los dos primeros dígitos de
+<code>FOLIOVIV</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Tabla de ingresos de Jalisco en la ENIGH 2006</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>ingresos06.jal <span class="ot">=</span> <span class="fu">enigh_tradicional</span>(<span class="at">year =</span> <span class="dv">2006</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;ingresos&quot;</span>)</span></code></pre></div>
+<p>Las tablas de una misma edición se unen con el identificador del
+hogar. De 1984 a 2006, el identificador es la variable
+<code>FOLIO</code>; desde 2008, son dos variables: <code>FOLIOVIV</code>
+(la vivienda) y <code>FOLIOHOG</code> (el hogar dentro de la vivienda).
+Las tablas con una fila por persona incluyen, además, el número de
+renglón de la persona: <code>NUM_REN</code> hasta 2006
+(<code>NUMREN</code> en 1992) y <code>NUMREN</code> desde 2008.</p>
+<p>La ENIGH es una encuesta por muestreo, por lo que las estimaciones
+deben utilizar el factor de expansión, que indica cuántos hogares
+representa cada hogar de la muestra. El factor no está en todas las
+tablas: se encuentra en la tabla de hogares y en el concentrado, y su
+nombre cambia con la edición. Hasta 2006 se llama <code>FACTOR</code> en
+la tabla de hogares y <code>HOG</code> en el concentrado; en 2008 y
+2010, <code>FACTOR</code> en las dos tablas, y en 2012 y 2014,
+<code>FACTOR_HOG</code>. Para ponderar las tablas de personas, de
+ingresos o de gastos, primero hay que unirles el factor con el
+identificador del hogar, como se ilustra en el siguiente bloque de
+código.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Unir el factor de expansión de cada hogar a las personas de la ENIGH 2006</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>personas06 <span class="ot">=</span> <span class="fu">merge</span>(tablas06<span class="sc">$</span>poblacion, tablas06<span class="sc">$</span>hogares[, <span class="fu">c</span>(<span class="st">&quot;FOLIO&quot;</span>, <span class="st">&quot;FACTOR&quot;</span>)], <span class="at">by =</span> <span class="st">&quot;FOLIO&quot;</span>)</span></code></pre></div>
+<p>En la edición de 2000, las tablas <code>ingresos</code> y
+<code>erogaciones</code> incluyen una columna <code>FACTOR</code>
+distinta del factor de la tabla de hogares; las estimaciones deben
+utilizar el factor de hogares o el del concentrado.</p>
+<p>La función devuelve las columnas con los nombres que utiliza el
+INEGI, todos en mayúsculas. El INEGI publica los nombres en mayúsculas
+en unas tablas y en minúsculas en otras, a veces dentro de la misma
+edición, por lo que la función los homologa para que las tablas se
+puedan unir. Las columnas conservan el tipo de dato que les da el INEGI:
+los folios, las claves y la mayoría de los códigos se almacenan como
+texto, para conservar los ceros a la izquierda, y las cantidades se
+almacenan como números. Los datos que el INEGI deja en blanco o llena
+con asteriscos se codifican como valores perdidos (<code>NA</code>).</p>
+<p>Los nombres de las variables y sus códigos cambian de una edición a
+otra, por lo que las tablas de dos ediciones no se pueden combinar sin
+revisarlas. El INEGI describe las tablas y las variables de cada edición
+en su descriptor de archivos. La dirección de ese documento queda
+almacenada en el objeto, junto con la dirección de los archivos
+descargados, como se muestra en el siguiente bloque de código.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Consultar la dirección del descriptor de archivos de la edición</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">attr</span>(concentrado06, <span class="st">&quot;descriptor&quot;</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># Consultar la dirección de los archivos descargados</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="fu">attr</span>(concentrado06, <span class="st">&quot;fuente&quot;</span>)</span></code></pre></div>
+</div>
+<div id="nueva-construcción" class="section level1">
+<h1>Nueva construcción</h1>
+<p>La función <code>enigh_nc()</code> descarga las bases de datos de la
+Encuesta Nacional de Ingresos y Gastos de los Hogares (ENIGH) Nueva
+construcción (2008-2014). La ENIGH cuenta con diversas bases de datos en
+tres unidades de análisis (vivienda, hogar y personas). La ENIGH se
+compone de varias cadenas de bases de datos subordinadas. Por ejemplo la
+base de datos “trabajos” tiene dos bases de datos subordinadas (“agro” y
+“no agro”) y la base de datos “hogares” tiene tres bases de datos
+subordinadas (“gasto hogar”, “erogaciones” y “gasto tarjeta”). La
+función descarga cada una de las bases de datos que componen la ENIGH.
+La función tiene tres parámetros, de los cuales solo el primero es
+indispensable. El primero es el año del levantamiento de la ENIGH
+(<code>year</code>), que puede ser 2008, 2010, 2012 o 2014. El segundo
+parámetro es la entidad federativa (<code>estado</code>); la selección
+por omisión descarga los datos de todo el país. Como en la serie
+tradicional, la muestra da resultados nacionales, no de cada entidad. El
+tercer parámetro es <code>tabla</code>, que define la base de datos a
+descargar. La selección por omisión es <code>concentrado</code>, que
+contiene una fila por hogar, con su factor de expansión y los
+principales agregados de ingreso y de gasto. Cuando no se indica la
+tabla, la función avisa con un mensaje que descarga el concentrado y
+enumera las demás tablas de la edición.</p>
+<p>Cada edición tiene las mismas tablas que la edición del mismo año de
+la serie tradicional, con los mismos nombres: trece en 2008, quince en
+2010 y doce en 2012 y 2014 (ver la tabla de la sección anterior). Hasta
+2010, las características de la vivienda se encuentran en la tabla
+<code>hogares</code> y los gastos, en la tabla <code>gastos</code>;
+desde 2012, la vivienda tiene su propia tabla (<code>viviendas</code>) y
+los gastos se dividen en las tablas <code>gastohogar</code> y
+<code>gastopersona</code>. Esta información se puede consultar también
+con <code>bases_importinegi(proyecto = &quot;enigh_nc&quot;)</code>.</p>
+<p>Las variables de ingreso y de gasto de la Nueva construcción siguen
+las recomendaciones de la ONU (la 17.ª Conferencia Internacional de
+Estadísticos del Trabajo y el Grupo de Canberra). Es la construcción que
+utiliza el Módulo de Condiciones Socioeconómicas de la ENIGH, fuente de
+la medición de la pobreza del CONEVAL. Cinco tablas cambian respecto de
+la serie tradicional: el concentrado, los ingresos, las erogaciones y
+los negocios agropecuarios y no agropecuarios (<code>agro</code> y
+<code>noagro</code>). Las demás tablas tienen la misma estructura y el
+mismo número de filas en las dos series.</p>
+<p>El siguiente bloque de código provee varios ejemplos del uso de esta
+función para descargar datos de la ENIGH 2014, Nueva construcción.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Por omisión: concentrado de hogares de la ENIGH 2014</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>concentrado14 <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co"># Descargar datos de viviendas</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>viviendas14 <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>, <span class="at">tabla =</span> <span class="st">&quot;viviendas&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co"># Descargar datos de hogares</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>hogares14 <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>, <span class="at">tabla =</span> <span class="st">&quot;hogares&quot;</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Descargar datos de agro</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>agro14 <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>, <span class="at">tabla =</span> <span class="st">&quot;agro&quot;</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co"># Descargar datos de hogares de Jalisco</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>hogares14.jal <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>, <span class="at">tabla =</span> <span class="st">&quot;hogares&quot;</span>)</span></code></pre></div>
+<p>Si se indica una sola tabla, la función devuelve una base de datos
+(data.frame); si se indican varias, devuelve una lista de R con una base
+de datos por tabla. Las tablas se unen con las mismas variables que en
+la serie tradicional de 2008 a 2014: <code>FOLIOVIV</code> y
+<code>FOLIOHOG</code> identifican al hogar, y <code>NUMREN</code>, a la
+persona. La tabla de viviendas solo incluye <code>FOLIOVIV</code>, y las
+tablas de trabajos y de negocios incluyen, además, el número del
+trabajo: <code>NUMTRAB</code> en 2008 y 2010, e <code>ID_TRABAJO</code>
+en 2012 y 2014. Los dos primeros dígitos de <code>FOLIOVIV</code> son la
+clave de la entidad federativa; con ellos, el parámetro
+<code>estado</code> elige las filas de las entidades que se piden.</p>
+<p>El factor de expansión se encuentra en la tabla de hogares y en el
+concentrado; se llama <code>FACTOR</code> en 2008 y 2010, y
+<code>FACTOR_HOG</code> en 2012 y 2014. En 2012 y 2014, la tabla de
+viviendas tiene su propio factor, <code>FACTOR_VIV</code>. Las variables
+del diseño muestral (<code>EST_DIS</code> y <code>UPM</code>), que
+sirven para calcular la precisión de las estimaciones, se encuentran en
+la tabla de hogares y en el concentrado en 2008 y 2010, y en la tabla de
+viviendas y en el concentrado en 2012 y 2014. El siguiente bloque de
+código descarga dos tablas y une el factor de expansión de cada hogar a
+las personas.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Tablas de hogares y de población de la ENIGH 2014, en una lista</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>tablas14 <span class="ot">=</span> <span class="fu">enigh_nc</span>(<span class="at">year =</span> <span class="dv">2014</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;hogares&quot;</span>, <span class="st">&quot;poblacion&quot;</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co"># Unir el factor de expansión de cada hogar a las personas</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>factores14 <span class="ot">=</span> tablas14<span class="sc">$</span>hogares[, <span class="fu">c</span>(<span class="st">&quot;FOLIOVIV&quot;</span>, <span class="st">&quot;FOLIOHOG&quot;</span>, <span class="st">&quot;FACTOR_HOG&quot;</span>)]</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>personas14 <span class="ot">=</span> <span class="fu">merge</span>(tablas14<span class="sc">$</span>poblacion, factores14, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;FOLIOVIV&quot;</span>, <span class="st">&quot;FOLIOHOG&quot;</span>))</span></code></pre></div>
+<p>Las columnas se devuelven como en la serie tradicional: con los
+nombres que utiliza el INEGI, todos en mayúsculas, y con el tipo de dato
+que el INEGI les da en cada edición. En la edición de 2008, la mayoría
+de los códigos se almacenan como números; desde 2010, como texto. Cuatro
+nombres llegan recortados a diez caracteres, que es el límite del
+formato DBF: <code>ANIO_PICKU</code> y <code>ANIO_CARRE</code> en la
+tabla de hogares, y <code>COMBUSTIBL</code> y <code>MEDIDOR_LU</code> en
+la tabla de viviendas, en 2012 y 2014. Los datos que el INEGI deja en
+blanco o llena con asteriscos se codifican como valores perdidos
+(<code>NA</code>).</p>
+<p>La tabla <code>noagro</code> de 2010 es una excepción. El archivo DBF
+que el INEGI publica con el nombre de esa tabla contiene una copia de la
+tabla <code>agro</code>, por lo que la función lee la tabla del archivo
+CSV del INEGI, que sí contiene los negocios no agropecuarios, y asigna a
+cada columna el tipo de dato que el INEGI declara para ella.</p>
+<p>Como en la serie tradicional, los nombres de las variables cambian de
+una edición a otra. Por ejemplo, en el concentrado el INEGI cambió el
+nombre de unas 50 variables entre 2010 y 2012 (<code>INGCOR</code> pasó
+a ser <code>ING_COR</code>). La dirección del descriptor de archivos de
+cada edición queda almacenada en el atributo <code>descriptor</code> del
+objeto.</p>
+</div>
+<div id="nueva-serie" class="section level1">
+<h1>Nueva serie</h1>
+<p>La función <code>enigh_ns()</code> descarga las bases de datos de la
+Nueva serie de la ENIGH, que tiene cinco ediciones: 2016, 2018, 2020,
+2022 y 2024. La Nueva serie tiene una muestra mayor que la de las
+ediciones anteriores (de 70,000 a 91,000 hogares, según la edición) y su
+cobertura es nacional y por entidad federativa. La sintaxis de la
+función tiene tres parámetros, de los cuales solo el primero es
+indispensable. El primer parámetro es el año del levantamiento
+(<code>year</code>) en formato numérico. El segundo parámetro es la
+entidad federativa (<code>estado</code>); la selección por omisión
+descarga los datos de todo el país. El tercer parámetro es la tabla
+(<code>tabla</code>) en formato alfanumérico. La selección por omisión
+es <code>concentrado</code>, que contiene una fila por hogar, con su
+factor de expansión y los principales agregados de ingreso y de gasto.
+Cuando no se indica la tabla, la función avisa con un mensaje que
+descarga el concentrado y enumera las demás tablas de la edición.</p>
+<p>Las tablas continúan la estructura de la Nueva construcción de 2012 y
+2014: las ediciones de 2016 y 2018 tienen las mismas doce tablas, con
+casi las mismas variables, y desde 2020 hay cinco tablas más. Los
+nombres de las tablas son los mismos que en
+<code>enigh_tradicional()</code> y <code>enigh_nc()</code>. Tres de
+ellos difieren de los que el INEGI da a sus archivos en esta serie: la
+tabla <code>concentrado</code> corresponde al archivo
+<code>concentradohogar</code>; <code>gastohogar</code>, a
+<code>gastoshogar</code>, y <code>gastopersona</code>, a
+<code>gastospersona</code>. La función solo acepta los nombres del
+paquete. La siguiente tabla muestra las ediciones en las que existe cada
+tabla. Esta información se puede consultar también con
+<code>bases_importinegi(proyecto = &quot;enigh_ns&quot;)</code>.</p>
+<table>
+<colgroup>
+<col width="29%" />
+<col width="35%" />
+<col width="35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"><code>tabla</code></th>
+<th align="left">Contenido</th>
+<th align="left">Ediciones</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>concentrado</code></td>
+<td align="left">Principales variables por hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>viviendas</code></td>
+<td align="left">Características de las viviendas</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>hogares</code></td>
+<td align="left">Características de los hogares</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>poblacion</code></td>
+<td align="left">Características sociodemográficas de los integrantes
+del hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>trabajos</code></td>
+<td align="left">Condición de actividad y trabajos de los integrantes
+del hogar de 12 años o más</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>ingresos</code></td>
+<td align="left">Ingresos y percepciones financieras y de capital de
+cada integrante del hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>ingresos_jcf</code></td>
+<td align="left">Ingresos del programa Jóvenes Construyendo el
+Futuro</td>
+<td align="left">2020 a 2024</td>
+</tr>
+<tr class="even">
+<td align="left"><code>gastohogar</code> y
+<code>gastopersona</code></td>
+<td align="left">Gastos del hogar y gastos de cada uno de sus
+integrantes</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>gastotarjetas</code></td>
+<td align="left">Gastos del hogar cubiertos con tarjeta de crédito</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>erogaciones</code></td>
+<td align="left">Erogaciones de capital del hogar</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>agro</code> y <code>noagro</code></td>
+<td align="left">Negocios agropecuarios y no agropecuarios de los
+hogares</td>
+<td align="left">Todas</td>
+</tr>
+<tr class="even">
+<td align="left"><code>agroproductos</code>, <code>agroconsumo</code> y
+<code>agrogasto</code></td>
+<td align="left">Productos de los negocios agrícolas del hogar; destino,
+cantidad y valor de esos productos, y gastos del negocio</td>
+<td align="left">2020 a 2024</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>noagroimportes</code></td>
+<td align="left">Importe de los productos de los negocios no agrícolas
+del hogar</td>
+<td align="left">2020 a 2024</td>
+</tr>
+</tbody>
+</table>
+<p>Si se indica una sola tabla, la función devuelve una base de datos
+(data.frame); si se indican varias, devuelve una lista de R con una base
+de datos por tabla, cada una con el nombre de su tabla. En el siguiente
+bloque de código se presentan tres ejemplos de descarga.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># Por omisión: concentrado de hogares de la ENIGH 2024</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>concentrado24 <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2024</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co"># Tabla de viviendas de la ENIGH 2018</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>viviendas18 <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2018</span>, <span class="at">tabla =</span> <span class="st">&quot;viviendas&quot;</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co"># Tablas de población y de ingresos de la ENIGH 2022, en una lista</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a>tablas22 <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2022</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;poblacion&quot;</span>, <span class="st">&quot;ingresos&quot;</span>))</span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>ingresos22 <span class="ot">=</span> tablas22<span class="sc">$</span>ingresos</span></code></pre></div>
+<p>El parámetro <code>estado</code> conserva los datos de una o varias
+entidades federativas, que se pueden escribir con su nombre, su
+abreviatura o su clave del INEGI. El INEGI publica cada tabla en un solo
+archivo nacional, por lo que la función descarga el archivo completo
+aunque se indique una entidad. La entidad de cada fila se obtiene de los
+dos primeros dígitos de <code>FOLIOVIV</code>, que son la clave de la
+entidad en todas las tablas de la serie.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Concentrado de hogares de Jalisco en la ENIGH 2024</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>concentrado24.jal <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2024</span>, <span class="at">estado =</span> <span class="st">&quot;Jalisco&quot;</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co"># Población de Jalisco y de Colima en la ENIGH 2022</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>poblacion22.occ <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2022</span>, <span class="at">tabla =</span> <span class="st">&quot;poblacion&quot;</span>, <span class="at">estado =</span> <span class="fu">c</span>(<span class="st">&quot;Jalisco&quot;</span>, <span class="st">&quot;Colima&quot;</span>))</span></code></pre></div>
+<p>Las tablas se unen con las mismas variables en las cinco ediciones:
+<code>FOLIOVIV</code> y <code>FOLIOHOG</code> identifican al hogar, y
+<code>NUMREN</code>, a la persona. La tabla de viviendas solo incluye
+<code>FOLIOVIV</code>, y las tablas de trabajos y de negocios incluyen,
+además, el número del trabajo (<code>ID_TRABAJO</code>).</p>
+<p>El factor de expansión se llama <code>FACTOR</code> en toda la serie.
+De 2016 a 2020 se encuentra en la tabla de viviendas y en el
+concentrado; desde 2022 se encuentra también en las tablas de hogares,
+población, trabajos, ingresos, <code>gastohogar</code> y
+<code>gastopersona</code>. Las variables del diseño muestral
+(<code>EST_DIS</code> y <code>UPM</code>), que sirven para calcular la
+precisión de las estimaciones, se encuentran en las mismas tablas que el
+factor. Para ponderar una tabla que no incluye el factor, primero hay
+que unirle el del concentrado con el identificador del hogar, como se
+ilustra en el siguiente bloque de código. En las ediciones de 2016 y
+2018, el factor es el que el INEGI actualizó en noviembre de 2021 con la
+estimación de población de su Marco de Muestreo de Viviendas.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Tablas de concentrado y de población de la ENIGH 2020, en una lista</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>tablas20 <span class="ot">=</span> <span class="fu">enigh_ns</span>(<span class="at">year =</span> <span class="dv">2020</span>, <span class="at">tabla =</span> <span class="fu">c</span>(<span class="st">&quot;concentrado&quot;</span>, <span class="st">&quot;poblacion&quot;</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co"># Unir el factor de expansión de cada hogar a las personas</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>factores20 <span class="ot">=</span> tablas20<span class="sc">$</span>concentrado[, <span class="fu">c</span>(<span class="st">&quot;FOLIOVIV&quot;</span>, <span class="st">&quot;FOLIOHOG&quot;</span>, <span class="st">&quot;FACTOR&quot;</span>)]</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>personas20 <span class="ot">=</span> <span class="fu">merge</span>(tablas20<span class="sc">$</span>poblacion, factores20, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;FOLIOVIV&quot;</span>, <span class="st">&quot;FOLIOHOG&quot;</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co"># Hogares que representa la muestra de cada entidad en la ENIGH 2024</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a>hogares24.ent <span class="ot">=</span> <span class="fu">tapply</span>(concentrado24<span class="sc">$</span>FACTOR, <span class="fu">substr</span>(concentrado24<span class="sc">$</span>FOLIOVIV, <span class="dv">1</span>, <span class="dv">2</span>), sum)</span></code></pre></div>
+<p>Las columnas se devuelven como en las otras dos series: con los
+nombres que utiliza el INEGI, todos en mayúsculas, y con el tipo de dato
+que el INEGI les da. El INEGI publica los nombres de esta serie en
+minúsculas; para regresarlos a minúsculas se puede utilizar
+<code>names(tabla) = tolower(names(tabla))</code>. Cuatro nombres llegan
+recortados a diez caracteres, que es el límite del formato DBF, en las
+ediciones de 2016 a 2022: <code>ANIO_PICKU</code> y
+<code>ANIO_CARRE</code> en la tabla de hogares, y
+<code>COMBUSTIBL</code> y <code>MEDIDOR_LU</code> en la tabla de
+viviendas. En 2024, el INEGI acortó esos nombres
+(<code>ANIO_PICK</code>, <code>ANIO_CARRE</code>, <code>COMBUS</code> y
+<code>MEDID_LUZ</code>). Los datos que el INEGI deja en blanco se
+codifican como valores perdidos (<code>NA</code>). En algunas variables,
+el INEGI utiliza un código de “no especificado”: <code>&amp;</code> en
+las columnas de texto y <code>-1</code> en las numéricas. La función
+conserva esos códigos.</p>
+<p>La tabla <code>gastohogar</code> es mucho más grande que las demás:
+tiene de 4.2 a 5.3 millones de filas, su descarga pesa de 39 a 58 MB y,
+ya leída, la de 2024 ocupa cerca de 1.2 GB de memoria. La función avisa
+antes de descargarla.</p>
+<p>Los nombres de las variables cambian poco de una edición a otra, pero
+las tablas de dos ediciones no se pueden combinar sin revisarlas. Por
+ejemplo, en 2024 el INEGI cambió el catálogo de claves de gasto y la
+variable <code>CLAVE</code> pasó de 4 a 6 caracteres. La dirección del
+descriptor de archivos de cada edición queda almacenada en el atributo
+<code>descriptor</code> del objeto.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
